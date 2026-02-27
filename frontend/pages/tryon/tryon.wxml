@@ -1,0 +1,45 @@
+<view class="container">
+  
+  <view class="tryon-header">
+    <text class="title">虚拟试衣间 (VTON)</text>
+    <text class="subtitle">选择底图与柜中衣物，见证 AI 魔法</text>
+  </view>
+
+  <view class="selectors">
+    <!-- 人像底图槽位 -->
+    <view class="slot card" bindtap="selectPhoto">
+      <view class="slot-title">我的全身照</view>
+      <image wx:if="{{selectedPhoto}}" class="slot-img" src="{{baseUrl}}/static/{{selectedPhoto.file_path}}" mode="aspectFill"></image>
+      <view wx:else class="slot-empty">
+        <text class="icon">+</text>
+        <text>选择底图</text>
+      </view>
+    </view>
+    
+    <text class="plus">+</text>
+    
+    <!-- 衣物槽位 -->
+    <view class="slot card" bindtap="selectClothes">
+      <view class="slot-title">目标衣物</view>
+      <image wx:if="{{selectedClothes}}" class="slot-img" src="{{baseUrl}}/static/{{selectedClothes.file_path}}" mode="aspectFill"></image>
+      <view wx:else class="slot-empty">
+        <text class="icon">+</text>
+        <text>从衣柜选择</text>
+      </view>
+    </view>
+  </view>
+
+  <view 
+    class="action-btn {{(!selectedPhoto || !selectedClothes || isGenerating) ? 'disabled' : ''}}" 
+    bindtap="generateTryOn"
+  >
+    {{isGenerating ? 'AI 生成中，请稍候...' : '✨ 开始魔法试穿 ✨'}}
+  </view>
+
+  <!-- 生成结果 -->
+  <view class="result-area card" wx:if="{{resultPath}}">
+    <view class="result-title">试穿结果 (预览模式)</view>
+    <image class="result-img" src="{{baseUrl}}/static/{{resultPath}}" mode="widthFix"></image>
+  </view>
+
+</view>

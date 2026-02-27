@@ -1,0 +1,30 @@
+<view class="container">
+  
+  <!-- 分类筛选器 -->
+  <scroll-view class="category-scroll" scroll-x="true">
+    <view class="category-list">
+      <view class="category-item {{currentCategory === 'all' ? 'active' : ''}}" bindtap="switchCategory" data-id="all">全部</view>
+      <view class="category-item {{currentCategory === 'tops' ? 'active' : ''}}" bindtap="switchCategory" data-id="tops">上衣</view>
+      <view class="category-item {{currentCategory === 'bottoms' ? 'active' : ''}}" bindtap="switchCategory" data-id="bottoms">下装</view>
+      <view class="category-item {{currentCategory === 'dresses' ? 'active' : ''}}" bindtap="switchCategory" data-id="dresses">裙装</view>
+      <view class="category-item {{currentCategory === 'outerwear' ? 'active' : ''}}" bindtap="switchCategory" data-id="outerwear">外套</view>
+    </view>
+  </scroll-view>
+
+  <!-- 衣服画廊 -->
+  <view class="gallery" wx:if="{{clothesList.length > 0}}">
+    <view class="item-card" wx:for="{{clothesList}}" wx:key="id" bindtap="chooseClothes" bindlongpress="deleteClothes" data-id="{{item.id}}" data-item="{{item}}">
+      <image class="clothes-img" src="{{baseUrl}}/static/{{item.file_path}}" mode="aspectFill"></image>
+      <view class="tags-container" wx:if="{{item.tags && item.tags.length > 0}}">
+        <text class="tag" wx:for="{{item.tags}}" wx:for-item="tag" wx:key="*this">{{tag}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:else>
+    <image class="empty-img" src="/images/empty-box.png" mode="aspectFit"></image>
+    <text class="empty-text">这里空空如也，快去入库吧</text>
+  </view>
+
+</view>

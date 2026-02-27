@@ -1,0 +1,104 @@
+.upload-area {
+  height: 600rpx;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border: 2rpx dashed #ccc;
+  background-color: #fafafa;
+}
+
+.placeholder {
+  text-align: center;
+  color: #999;
+}
+
+.icon-camera {
+  font-size: 80rpx;
+  line-height: 1;
+  color: #ccc;
+  margin-bottom: 20rpx;
+}
+
+.preview-img {
+  width: 100%;
+  height: 100%;
+}
+
+.action-btn {
+  background-color: #333;
+  color: #fff;
+  text-align: center;
+  padding: 30rpx 0;
+  border-radius: 16rpx;
+  margin-top: 40rpx;
+  font-size: 32rpx;
+  font-weight: bold;
+}
+
+.loading-area {
+  margin-top: 60rpx;
+  text-align: center;
+  color: #666;
+}
+
+/* 简单的 CSS loading spinner */
+.spinner {
+  width: 60rpx;
+  height: 60rpx;
+  border: 6rpx solid #f3f3f3;
+  border-top: 6rpx solid #333;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 0 auto 20rpx;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.result-card {
+  margin-top: 40rpx;
+}
+
+.success-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #07c160;
+  text-align: center;
+  margin-bottom: 30rpx;
+}
+
+.info-row {
+  display: flex;
+  margin-bottom: 20rpx;
+}
+
+.info-row .label {
+  width: 160rpx;
+  color: #666;
+}
+
+.tags {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.tag {
+  background: #f0f0f0;
+  padding: 6rpx 20rpx;
+  border-radius: 10rpx;
+  font-size: 24rpx;
+  margin-right: 14rpx;
+  margin-bottom: 14rpx;
+}
+
+.reset-btn {
+  text-align: center;
+  color: #333;
+  border: 2rpx solid #333;
+  border-radius: 12rpx;
+  padding: 20rpx 0;
+  margin-top: 40rpx;
+}

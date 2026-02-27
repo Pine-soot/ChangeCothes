@@ -1,0 +1,102 @@
+.tryon-header {
+  text-align: center;
+  margin-bottom: 40rpx;
+}
+
+.tryon-header .title {
+  display: block;
+  font-size: 40rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.tryon-header .subtitle {
+  font-size: 24rpx;
+  color: #999;
+  margin-top: 10rpx;
+  display: block;
+}
+
+.selectors {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 40rpx;
+}
+
+.slot {
+  width: 42%;
+  height: 400rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  overflow: hidden;
+}
+
+.slot-title {
+  width: 100%;
+  text-align: center;
+  font-size: 24rpx;
+  color: #666;
+  padding: 10rpx 0;
+  background: #f9f9f9;
+  border-bottom: 1rpx solid #eee;
+}
+
+.slot-img {
+  width: 100%;
+  flex: 1;
+}
+
+.slot-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: #ccc;
+}
+
+.slot-empty .icon {
+  font-size: 60rpx;
+  margin-bottom: 10rpx;
+}
+
+.plus {
+  font-size: 50rpx;
+  color: #ccc;
+  font-weight: 300;
+}
+
+.action-btn {
+  background: linear-gradient(135deg, #1f1c2c 0%, #928dab 100%);
+  color: #fff;
+  text-align: center;
+  padding: 30rpx 0;
+  border-radius: 50rpx;
+  font-size: 32rpx;
+  font-weight: bold;
+  box-shadow: 0 10rpx 20rpx rgba(0,0,0,0.2);
+}
+
+.action-btn.disabled {
+  background: #ccc;
+  box-shadow: none;
+}
+
+.result-area {
+  margin-top: 60rpx;
+  text-align: center;
+}
+
+.result-title {
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 20rpx;
+}
+
+.result-img {
+  width: 100%;
+  border-radius: 12rpx;
+}

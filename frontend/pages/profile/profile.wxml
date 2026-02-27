@@ -1,0 +1,34 @@
+<view class="container">
+  
+  <view class="user-header card">
+    <view class="avatar"></view> <!-- 用 CSS 假装一个头像 -->
+    <view class="info">
+      <text class="name">默认测试用户</text>
+      <text class="desc">UID: {{userId}}</text>
+    </view>
+  </view>
+
+  <view class="section-title">我的全身照 (底图库)</view>
+  
+  <view class="photos-grid">
+    <!-- 上传新照片按钮 -->
+    <view class="photo-card add-btn" bindtap="uploadPhoto">
+      <text class="icon">+</text>
+      <text>添加底图</text>
+    </view>
+
+    <!-- 现有照片列表 -->
+    <view 
+      class="photo-card {{item.is_default ? 'is-default' : ''}}" 
+      wx:for="{{photos}}" 
+      wx:key="id"
+      bindtap="choosePhoto"
+      bindlongpress="deletePhoto"
+      data-item="{{item}}"
+    >
+      <image src="{{baseUrl}}/static/{{item.file_path}}" mode="aspectFill"></image>
+      <view class="default-badge" wx:if="{{item.is_default}}">默认</view>
+    </view>
+  </view>
+
+</view>

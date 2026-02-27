@@ -1,0 +1,85 @@
+.category-scroll {
+  width: 100%;
+  white-space: nowrap;
+  margin-bottom: 20rpx;
+}
+
+.category-list {
+  display: flex;
+  padding: 10rpx 0;
+}
+
+.category-item {
+  display: inline-block;
+  padding: 12rpx 30rpx;
+  background-color: #fff;
+  border-radius: 30rpx;
+  margin-right: 20rpx;
+  font-size: 28rpx;
+  color: #666;
+  border: 2rpx solid #eee;
+}
+
+.category-item.active {
+  background-color: #333;
+  color: #fff;
+  border-color: #333;
+}
+
+.gallery {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.item-card {
+  width: 48%;
+  background: #fff;
+  border-radius: 12rpx;
+  overflow: hidden;
+  margin-bottom: 20rpx;
+  box-shadow: 0 4rpx 10rpx rgba(0,0,0,0.03);
+}
+
+.clothes-img {
+  width: 100%;
+  height: 340rpx;
+  background-color: #f9f9f9;
+}
+
+.tags-container {
+  padding: 16rpx;
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.tag {
+  font-size: 20rpx;
+  background: #f0f0f0;
+  color: #666;
+  padding: 4rpx 12rpx;
+  border-radius: 8rpx;
+  margin-right: 8rpx;
+  margin-bottom: 8rpx;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-top: 200rpx;
+}
+
+.empty-img {
+  width: 160rpx;
+  height: 160rpx;
+  background: #eee;
+  border-radius: 10rpx;
+  margin-bottom: 30rpx;
+}
+
+.empty-text {
+  color: #999;
+  font-size: 28rpx;
+}

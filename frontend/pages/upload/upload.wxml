@@ -1,0 +1,39 @@
+<view class="container">
+  
+  <view class="upload-area card" bindtap="chooseImage">
+    <view wx:if="{{!tempImagePath}}" class="placeholder">
+      <view class="icon-camera">+</view>
+      <text>点击拍照或从本地相册上传衣物</text>
+    </view>
+    <image wx:else class="preview-img" src="{{tempImagePath}}" mode="aspectFit"></image>
+  </view>
+
+  <view class="action-btn" bindtap="uploadAndAnalyze" wx:if="{{tempImagePath && !isAnalyzing && !uploadResult}}">
+    开始 AI 入库解析
+  </view>
+  
+  <view class="loading-area" wx:if="{{isAnalyzing}}">
+    <view class="spinner"></view>
+    <text>Ollama 视觉模型正在提取标签...</text>
+  </view>
+
+  <!-- 识别结果展示 -->
+  <view class="result-card card" wx:if="{{uploadResult}}">
+    <view class="success-title">入库成功!</view>
+    
+    <view class="info-row">
+      <text class="label">识别类别：</text>
+      <text class="value">{{uploadResult.category}}</text>
+    </view>
+
+    <view class="info-row">
+      <text class="label">提取特征：</text>
+      <view class="tags">
+        <text class="tag" wx:for="{{uploadResult.tags}}" wx:key="*this">{{item}}</text>
+      </view>
+    </view>
+    
+    <view class="reset-btn" bindtap="resetUpload">继续添加</view>
+  </view>
+
+</view>
