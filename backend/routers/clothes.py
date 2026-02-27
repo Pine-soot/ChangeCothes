@@ -13,10 +13,18 @@ import database as models
 from dependencies import get_db
 from main import CLOTHES_DIR
 
+from openai import AsyncOpenAI
+from dotenv import load_dotenv
+
+load_dotenv()
+
 router = APIRouter(prefix="/clothes", tags=["Clothes"])
 
-OLLAMA_URL = "http://localhost:11434/api/generate"
-MODEL_NAME = "llava"
+# 初始化通义千问兼容的 OpenAI 客户端
+openai_client = AsyncOpenAI(
+    api_key=os.getenv("DASHSCOPE_API_KEY"),
+    base_url="https://dashscope.aliyuncs.com/compatible-mode/v1",
+)
 
 class ClothesResponse(BaseModel):
     id: int
@@ -28,11 +36,17 @@ class ClothesResponse(BaseModel):
     class Config:
         from_attributes = True
 
-async def analyze_image_with_ollama(image_path: str) -> dict:
-    """调用本地 Ollama llava 模型分析图片"""
+async def analyze_image_with_qwen(image_path: str) -> dict:
+    """调用阿里云 Qwen-VL-Plus 分析图片"""
+    if not os.getenv("DASHSCOPE_API_KEY"):
+        print("Warning: DASHSCOPE_API_KEY is not set. Skipping AI analysis.")
+        return {"category": "unknown", "tags": []}
+
     try:
         with open(image_path, "rb") as img_file:
             img_b64 = base64.b64encode(img_file.read()).decode('utf-8')
+            mime_type = "image/jpeg" if image_path.lower().endswith('.jpg') else "image/png"
+            image_url = f"data:{mime_type};base64,{img_b64}"
             
         prompt = """
         Analyze this clothing image and output ONLY a JSON object with two keys:
@@ -43,32 +57,34 @@ async def analyze_image_with_ollama(image_path: str) -> dict:
         Do not include any markdown formatting, only pure JSON data.
         """
         
-        async with httpx.AsyncClient() as client:
-            response = await client.post(
-                OLLAMA_URL,
-                json={
-                    "model": MODEL_NAME,
-                    "prompt": prompt,
-                    "images": [img_b64],
-                    "stream": False
-                },
-                timeout=60.0 # 图片分析可能较慢
-            )
-            
-        if response.status_code == 200:
-            result_text = response.json().get("response", "")
-            # 尝试解析 JSON
+        # 注意：这里继续使用 qwen-vl-plus，因为用户提供的 qwen3.5-plus 仅支持纯文本聊天，无法读取衣服图片。
+        # 如果调用 qwen3.5-plus 可以按如下参数配置，但 content 里不能有 image_url
+        response = await openai_client.chat.completions.create(
+            model="qwen-vl-plus", # 视觉大模型
+            messages=[
+                {
+                    "role": "user",
+                    "content": [
+                        {"type": "text", "text": prompt},
+                        {"type": "image_url", "image_url": {"url": image_url}}
+                    ]
+                }
+            ],
+            response_format={"type": "json_object"} # 强制返回 JSON 格式
+        )
+        
+        if response.choices:
+            result_text = response.choices[0].message.content
+            # 解析 JSON
             try:
-                # 简单清理可能的 markdown 块
-                clean_text = result_text.replace("```json", "").replace("```", "").strip()
-                data = json.loads(clean_text)
+                data = json.loads(result_text)
                 return data
             except json.JSONDecodeError:
-                print(f"Failed to parse JSON from Ollama: {result_text}")
+                print(f"Failed to parse JSON from Qwen: {result_text}")
                 return {"category": "unknown", "tags": []}
         return {"category": "unknown", "tags": []}
     except Exception as e:
-        print(f"Error calling Ollama: {e}")
+        print(f"Error calling Qwen API: {e}")
         return {"category": "unknown", "tags": []}
 
 
@@ -89,8 +105,8 @@ async def upload_clothes(
     with open(file_path, "wb") as buffer:
         shutil.copyfileobj(file.file, buffer)
 
-    # 1. 调用 Ollama 解析图片
-    ai_result = await analyze_image_with_ollama(file_path)
+    # 1. 调用 QwenVL 解析图片
+    ai_result = await analyze_image_with_qwen(file_path)
     
     # 2. 入库
     relative_path = f"clothes/{filename}"

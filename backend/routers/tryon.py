@@ -3,8 +3,20 @@ from sqlalchemy.orm import Session
 from typing import List
 from pydantic import BaseModel
 import asyncio
+import os
+import uuid
+import httpx
+import json
+from dotenv import load_dotenv
+import dashscope
+from dashscope import MultiModalConversation
+
+load_dotenv()
+dashscope.api_key = os.getenv("ALIYUN_API_KEY")
+
 import database as models
 from dependencies import get_db
+from main import RESULTS_DIR, UPLOAD_DIR
 
 router = APIRouter(prefix="/tryon", tags=["TryOn"])
 
@@ -30,13 +42,78 @@ async def generate_tryon(request: TryOnRequest, db: Session = Depends(get_db)):
     if not all([user, photo, clothes]):
         raise HTTPException(status_code=400, detail="Invalid user, photo, or clothes ID")
 
-    # 模拟 VTON 接口处理延迟 (扩散模型通常需要 5-15 秒)
-    await asyncio.sleep(3)
+    # The actual image paths on disk corresponding to the photos and clothes mappings
+    photo_abs_path = os.path.join(UPLOAD_DIR, photo.file_path.replace('/', os.sep))
+    clothes_abs_path = os.path.join(UPLOAD_DIR, clothes.file_path.replace('/', os.sep))
     
-    # 作为 Mock，在此阶段我们直接把衣服的图片当做试穿结果返回
-    # 等后期接入真实的 VTON API，在这里替换为实际生成图像的保存路径即可
-    mock_result_path = clothes.file_path
+    if not os.path.exists(photo_abs_path) or not os.path.exists(clothes_abs_path):
+        raise HTTPException(status_code=400, detail="Image files are missing on the server.")
+
+    # Convert paths to absolute URIs as required by DashScope SDK file://...
+    photo_url = f"file://{photo_abs_path}"
+    clothes_url = f"file://{clothes_abs_path}"
     
+    # 该 API 需要将图片传入 MultiModalConversation 
+    try:
+        dashscope.base_http_api_url = 'https://dashscope.aliyuncs.com/api/v1'
+
+        messages = [
+            {
+                "role": "user",
+                "content": [
+                    {"image": photo_url},
+                    {"image": clothes_url},
+                    {"text": "图1中的人物穿上图2中的衣服，保持人物姿势与背景不变。"}
+                ]
+            }
+        ]
+
+        api_key = os.getenv("DASHSCOPE_API_KEY")
+
+        result = MultiModalConversation.call(
+            api_key=api_key,
+            model="qwen-image-edit",
+            messages=messages,
+            result_format='message',
+            stream=False,
+            watermark=True,
+            negative_prompt=""
+        )
+
+        if result.status_code != 200:
+             print("API Error:", result.message)
+             raise HTTPException(status_code=500, detail=f"VTON API Error: {result.message}")
+
+        res_url = None
+        # qwen-image-edit 返回的照片 URL 存在于 choices[0].message.content['image'] 结构中
+        content_items = result.output.choices[0].message.content
+        if isinstance(content_items, list):
+            for item in content_items:
+                if 'image' in item:
+                    res_url = item['image']
+                    break
+
+        if not res_url:
+            print("VTON Output was:", result.output)
+            raise HTTPException(status_code=500, detail="VTON finished but returned no image URL.")
+
+        async with httpx.AsyncClient() as client:
+            img_res = await client.get(res_url)
+            img_res.raise_for_status()
+            
+            # Save final image
+            filename = f"{uuid.uuid4().hex}.png"
+            final_abs_path = os.path.join(RESULTS_DIR, filename)
+            with open(final_abs_path, "wb") as f:
+                f.write(img_res.content)
+                
+            mock_result_path = f"results/{filename}"
+
+    except Exception as e:
+        print(f"Failed to call Dashscope VTON API: {e}")
+        # 保底处理继续使用之前的 Mock 返回，以防额度或 API 失效
+        mock_result_path = clothes.file_path
+        
     new_try_on = models.TryOnHistory(
         user_id=request.user_id,
         photo_id=request.photo_id,

@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment
+.env
+venv/
+env/
+ENV/
+
+# Logs and databases
+*.log
+*.sqlite3
+closet.db
+
+# Project
+.vscode/
+
+# Uploads and temporary files
+uploads/
+results/
